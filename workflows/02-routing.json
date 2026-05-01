@@ -1,0 +1,2555 @@
+{
+  "name": "Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status_id }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "bad41c5e-a2c8-4934-9fc7-c0172b0fad36"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New session"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7a3917e9-251e-4be6-9312-ddce97dff849",
+                    "leftValue": "={{ $json.status_id }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Upsale request"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "370c1189-c8e2-4d82-b829-53fe5f3cce80",
+                    "leftValue": "={{ $json.status_id }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Client-employee(main)"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7d395198-85ac-49f2-9cea-cf241474cf56",
+                    "leftValue": "={{ $json.status_id }}",
+                    "rightValue": 4,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "email verification"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3d300264-63df-47dc-9dc1-130839334113",
+                    "leftValue": "={{ $json.status_id }}",
+                    "rightValue": 6,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Client-employee (action)"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e0a58860-eb29-4f51-885b-4ee24791051b",
+                    "leftValue": "={{ $json.status_id }}",
+                    "rightValue": 8,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Busines-assist"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1632,
+        1168
+      ],
+      "id": "68edb1ba-c493-4a8a-96a8-06efb262ef25",
+      "name": "Route By Action Type"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.rule ||  $json.error }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "172257df-8bdb-4310-b273-f109f1727bfb"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Main"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b7128dd3-8ba1-4173-8ff3-5388ae590ecd",
+                    "leftValue": "={{ $json.rule }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "action"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d3c5bada-19dd-4d65-810c-ef4932f8dcb3",
+                    "leftValue": "={{ $json.rule }}",
+                    "rightValue": 7,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Auto response AI"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fc081a7a-16e1-4740-bac4-e38abe1b6dad",
+                    "leftValue": "={{ $json.rule }}",
+                    "rightValue": 9,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Bussines-assist AI"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -592,
+        320
+      ],
+      "id": "762df6f6-fa43-4694-ad1b-6faa5cc77777",
+      "name": "Route By User Status"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "user_id",
+              "type": "number"
+            },
+            {
+              "name": "message"
+            },
+            {
+              "name": "callback"
+            },
+            {
+              "name": "prompt"
+            },
+            {
+              "name": "file_id"
+            },
+            {
+              "name": "file_name"
+            },
+            {
+              "name": "files",
+              "type": "array"
+            },
+            {
+              "name": "username"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -3744,
+        1232
+      ],
+      "id": "776edd0b-543b-4fb4-9eee-017aae142655",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b06e624e-411f-4695-87a4-5af6c34997e9",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "={{ $('When Executed by Another Workflow').first().json.message.toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -816,
+        1328
+      ],
+      "id": "ece49fb7-59eb-4c23-b7dc-de82fa0a8955",
+      "name": "Filter Active Sessions",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE user_status\nSET \n    \"1c_connect_user_id\" = '{{ $json.user_id }}',\n    status_id = 1\nWHERE user_id = {{ $('Get User Data').item.json.user_id }}::bigint\nRETURNING *;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -336,
+        1088
+      ],
+      "id": "15372e67-bd92-46e7-b8f1-c8fa0b948d19",
+      "name": "Add User",
+      "credentials": {
+        "postgres": {
+          "id": "PwXSReVLewsgYkuI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "user_status",
+          "mode": "list",
+          "cachedResultName": "user_status"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('When Executed by Another Workflow').item.json.user_id }}",
+            "verification_status": "need_help_no_username"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_id",
+              "displayName": "status_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_user_id",
+              "displayName": "1c_connect_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_line_id",
+              "displayName": "1c_connect_line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_update",
+              "displayName": "last_update",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "verification_status",
+              "displayName": "verification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -2288,
+        160
+      ],
+      "id": "53e299ab-14e7-4d10-bd14-98b20f9c2760",
+      "name": "Set Status: Awaiting Verification",
+      "credentials": {
+        "postgres": {
+          "id": "PwXSReVLewsgYkuI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "user_status",
+          "mode": "list",
+          "cachedResultName": "user_status"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('When Executed by Another Workflow').first().json.user_id }}",
+            "verification_status": "verifed"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_id",
+              "displayName": "status_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_user_id",
+              "displayName": "1c_connect_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_line_id",
+              "displayName": "1c_connect_line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_update",
+              "displayName": "last_update",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "verification_status",
+              "displayName": "verification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        400,
+        1136
+      ],
+      "id": "c0ef3e70-2f24-441b-8e91-898eaa26a632",
+      "name": "Set Status: In 1C",
+      "credentials": {
+        "postgres": {
+          "id": "PwXSReVLewsgYkuI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "user_status",
+          "mode": "list",
+          "cachedResultName": "user_status"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('When Executed by Another Workflow').first().json.user_id }}",
+            "verification_status": "wrong_email"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_id",
+              "displayName": "status_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_user_id",
+              "displayName": "1c_connect_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_line_id",
+              "displayName": "1c_connect_line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_update",
+              "displayName": "last_update",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "verification_status",
+              "displayName": "verification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -64,
+        1520
+      ],
+      "id": "b2e51f7e-9d06-4148-8b7f-d21a54dd5e8a",
+      "name": "Set Status: Verified",
+      "credentials": {
+        "postgres": {
+          "id": "PwXSReVLewsgYkuI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "user_status",
+          "mode": "list",
+          "cachedResultName": "user_status"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('When Executed by Another Workflow').item.json.user_id }}",
+            "verification_status": "need_help"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_id",
+              "displayName": "status_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_user_id",
+              "displayName": "1c_connect_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_line_id",
+              "displayName": "1c_connect_line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_update",
+              "displayName": "last_update",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "verification_status",
+              "displayName": "verification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -2272,
+        448
+      ],
+      "id": "77de9cd3-9a04-44f0-a546-794220c903c7",
+      "name": "Set Status: Active",
+      "credentials": {
+        "postgres": {
+          "id": "PwXSReVLewsgYkuI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0d018b83-b8f1-41a6-83c4-a2c20b975989",
+              "leftValue": "={{ $json.callback }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "9226c07d-ee7b-4653-998d-d5ef2a0446d1",
+              "leftValue": "={{ $json.callback }}",
+              "rightValue": "need_help_",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -3408,
+        1232
+      ],
+      "id": "53d1a1a7-d945-4e3f-b3c6-e04a257d3a73",
+      "name": "If Help Requested"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "74deaea2-310f-4433-932b-fba6745469cd",
+              "leftValue": "={{ $('When Executed by Another Workflow').item.json.username }}",
+              "rightValue": "no_username",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2704,
+        320
+      ],
+      "id": "b143c4ca-a38a-45bd-a05c-89cbaece5afa",
+      "name": "If Username Exists"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- 1. Update status taking missing connect_user_id into account\nUPDATE user_status\nSET status_id = CASE \n    -- If the 1C user ID is empty, force status 4\n    WHEN \"1c_connect_user_id\" IS NULL THEN 4\n    -- If this is an upsell click and current status is 1, switch to 2\n    WHEN '{{ $json.callback || \"\" }}' LIKE 'upsale_%' AND status_id = 1 THEN 2 \n    ELSE status_id \nEND\nWHERE user_id = {{ $json.user_id }}::bigint;\n\n-- 2. Final SELECT\nSELECT \n    us.user_id,\n    us.status_id,\n    us.\"1c_connect_user_id\" as connect_user_id, \n    us.\"1c_connect_line_id\" as connect_line_id,\n    cs.session_id,\n    cs.upsale_text,\n    cs.upsale_id\nFROM user_status us\nLEFT JOIN chat_sessions cs ON (\n    -- If callback is present, look up session by UUID\n    ('{{ $json.callback || \"\" }}' LIKE 'upsale_%' AND cs.upsale_id = NULLIF(REPLACE('{{ $json.callback || \"\" }}', 'upsale_', ''), '')::uuid)\n    OR \n    -- For a regular message, look up the active session\n    ('{{ $json.callback || \"\" }}' = '' AND cs.user_id = us.user_id AND cs.is_active = true)\n)\nWHERE us.user_id = {{ $json.user_id }}::bigint\nORDER BY cs.created_at DESC -- Sort added for LIMIT determinism\nLIMIT 1;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -1984,
+        1232
+      ],
+      "id": "c9ce5c22-690b-4e2f-9536-eab480e056df",
+      "name": "Get User Data",
+      "credentials": {
+        "postgres": {
+          "id": "PwXSReVLewsgYkuI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('When Executed by Another Workflow').first().json.callback }}",
+                    "rightValue": "need_help_",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "id": "157916bf-786d-438f-8393-f86ba9918650"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Aouth problem"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5b7d4ac9-d3f6-40c2-970c-1025676ef9ce",
+                    "leftValue": "={{ $('When Executed by Another Workflow').first().json.callback }}",
+                    "rightValue": "help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "help"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -3200,
+        640
+      ],
+      "id": "fa76795e-6902-4086-ada1-df7e45c1bb60",
+      "name": "Route By Rule"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dea79dbd-bd85-4c37-a0e9-3ad7acd1ffc5",
+              "leftValue": "={{ $('When Executed by Another Workflow').first().json.files }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1296,
+        336
+      ],
+      "id": "a673838c-2e18-4dc5-b6e2-78c5c204fbd3",
+      "name": "If File Exists"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "dce845b8-1a86-45cb-9de8-db40cd681cf4",
+              "name": "files",
+              "value": "={{ $('When Executed by Another Workflow').first().json.files }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1056,
+        112
+      ],
+      "id": "680f66ef-562e-46c4-b603-43e5fdf13e71",
+      "name": "Rule 5: Action (Initial)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "2b73c54a-810c-4984-a5eb-9230ccffefe7",
+              "name": "triggers",
+              "value": "={{ $json.triggers }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2896,
+        864
+      ],
+      "id": "6e68d310-be67-4cf6-81c0-7d44bfd6e31f",
+      "name": "Rule 1: Main (Initial)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://llm.api.cloud.yandex.net/foundationModels/v1/completion",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Content-Type\": \"application/json\",\n  \"Authorization\": \"Api-Key <YANDEX_LLM_API_KEY>\"\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"modelUri\": \"gpt://<YANDEX_FOLDER_ID>/yandexgpt/latest\",\n    \"completionOptions\": {\n      \"maxTokens\": 4000,\n      \"stream\": false,\n      \"temperature\": 0.2\n    },\n    \"messages\": [\n      {\n        \"role\": \"system\",\n        \"text\": $('When Executed by Another Workflow').first().json.prompt\n      },\n      {\n        \"role\": \"user\",\n        \"text\": \"User message for classification:\\n\" + $('When Executed by Another Workflow').first().json.message\n      }\n    ]\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1056,
+        352
+      ],
+      "id": "ed93f25b-acfa-420e-9f7b-858b6e6e8af2",
+      "name": "Yandex LLM: Classify Intent",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.result.alternatives[0].message.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -832,
+        352
+      ],
+      "id": "ac73eb9b-30ea-45a7-abf9-0fc423bcfbfb",
+      "name": "Parse LLM Routing Response",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "2b73c54a-810c-4984-a5eb-9230ccffefe7",
+              "name": "triggers",
+              "value": "={{ $json.triggers }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d67a6f64-94b1-4fea-9a77-ceb489c73e28",
+      "name": "Rule 1: Main"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "58eecd18-87c0-49a1-b395-bc27e5a1b456",
+              "name": "triggers",
+              "value": "={{ $json.triggers }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        192
+      ],
+      "id": "1ebe447b-21ea-423d-9df0-310f020dfd64",
+      "name": "Rule 5: Action"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "58eecd18-87c0-49a1-b395-bc27e5a1b456",
+              "name": "triggers",
+              "value": "={{ $json.triggers }}",
+              "type": "boolean"
+            },
+            {
+              "id": "b9f454a1-38f2-4e38-ba51-c4d28046d6aa",
+              "name": "direct_reply",
+              "value": "={{ $json.direct_reply }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        448
+      ],
+      "id": "73450b18-6747-4f43-98a5-9ef6fe698996",
+      "name": "Rule 7: Auto AI Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 9,
+              "type": "number"
+            },
+            {
+              "id": "58eecd18-87c0-49a1-b395-bc27e5a1b456",
+              "name": "triggers",
+              "value": "={{ $json.triggers }}",
+              "type": "boolean"
+            },
+            {
+              "id": "b9f454a1-38f2-4e38-ba51-c4d28046d6aa",
+              "name": "direct_reply",
+              "value": "={{ $json.direct_reply }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        688
+      ],
+      "id": "dd198cf6-9063-4519-9aa7-750a19e61393",
+      "name": "Rule 9: Business Assist"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "645a8e2e-d436-44a1-b70a-cc4dd8e3a6b0",
+              "name": "session_id",
+              "value": "={{ $json.session_id }}",
+              "type": "string"
+            },
+            {
+              "id": "6583b246-2af9-4c46-a422-81547ec4ca47",
+              "name": "upsale_id",
+              "value": "={{ $json.upsale_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1056,
+        688
+      ],
+      "id": "ada649cd-39d8-42e7-b443-318d9402d218",
+      "name": "Set Upsell Branch"
+    },
+    {
+      "parameters": {
+        "url": "=https://push.1c-connect.com/v1/line/subscribers/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1040,
+        1328
+      ],
+      "id": "e07b9f7f-6b2e-4b68-87c7-f50ead7d31dc",
+      "name": "Get All 1C Subscribers",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b3851763-f9ea-43d0-9517-a81f521c1305",
+              "leftValue": "={{ $json.user_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -592,
+        1328
+      ],
+      "id": "035f149d-e5c2-4b95-8f46-51acbbe6f2a8",
+      "name": "If Email Exists"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://cus.1c-connect.com/cus/ws/PartnerWebAPI2?wsdl",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/xml",
+        "body": "=<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:par=\"http://buhphone.com/PartnerWebAPI2\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:core=\"http://v8.1c.ru/8.1/data/core\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n  <soap:Header/>\n   <soap:Body>\n      <par:ClientUserEdit>\n         <par:Params>\n            <Property xmlns=\"http://v8.1c.ru/8.1/data/core\" name=\"ClientUserID\">\n                 <Value xsi:type=\"xs:string\">{{ $('Add User').item.json['1c_connect_user_id'] }}</Value>\n           </Property>\n           <Property xmlns=\"http://v8.1c.ru/8.1/data/core\" name=\"SecondaryName\">\n                <Value xsi:type=\"xs:string\">{{ $json.current_secondary_name ? $json.current_secondary_name + ' (TG)' : '(TG)' }}</Value>\n           </Property>\n         </par:Params>\n      </par:ClientUserEdit>\n   </soap:Body>\n</soap:Envelope>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        160,
+        1136
+      ],
+      "id": "b22898ad-58aa-4419-882e-625275c98168",
+      "name": "1C SOAP: Update User Status",
+      "alwaysOutputData": false,
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "bTLhlLuVrBUUNuwS",
+          "name": "<RENAME ME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "c14d153d-01fb-4c3f-a427-8ea43ed0c0c5",
+              "name": "file_id",
+              "value": "={{ $('When Executed by Another Workflow').first().json.file_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ed5e4745-031f-4880-9a91-cde49dc68db0",
+              "name": "file_name",
+              "value": "={{ $('When Executed by Another Workflow').first().json.file_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1056,
+        960
+      ],
+      "id": "440403e2-6818-4e1f-9c84-4cc1ae2963e4",
+      "name": "Set Branch: Client-Employee Main"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 6,
+              "type": "number"
+            },
+            {
+              "id": "a1426d43-e0d1-42e3-a208-5afccdcaf5b8",
+              "name": "file_id",
+              "value": "={{ $('When Executed by Another Workflow').first().json.file_id }}",
+              "type": "string"
+            },
+            {
+              "id": "0b943d01-1a98-4775-bdd0-94cc3129e197",
+              "name": "file_name",
+              "value": "={{ $('When Executed by Another Workflow').first().json.file_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1072,
+        1696
+      ],
+      "id": "c72879a4-858b-47d2-8d30-1fac2c46a08f",
+      "name": "Set Branch: Client-Employee Action",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "045900d0-f0e2-45a0-b268-abdc6b340b88",
+              "name": "rule",
+              "value": 8,
+              "type": "number"
+            },
+            {
+              "id": "a1426d43-e0d1-42e3-a208-5afccdcaf5b8",
+              "name": "file_id",
+              "value": "={{ $('When Executed by Another Workflow').first().json.file_id }}",
+              "type": "string"
+            },
+            {
+              "id": "0b943d01-1a98-4775-bdd0-94cc3129e197",
+              "name": "file_name",
+              "value": "={{ $('When Executed by Another Workflow').first().json.file_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1056,
+        2000
+      ],
+      "id": "75fd91a0-0eda-44d8-a353-923240da6027",
+      "name": "Set Branch: Business Assist",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Callback routing",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3440,
+        480
+      ],
+      "typeVersion": 1,
+      "id": "6ccf4314-3363-48c5-a30c-724f0ea3b3a4",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## LLM Routing\nRULE = 1 (only new sessions)",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1456,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "c22bdb4f-faf8-45d6-bbf8-3a2aa722f3f7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Email verification",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1040,
+        1200
+      ],
+      "typeVersion": 1,
+      "id": "d081c857-ecf1-4bab-825c-095dd0b187f2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NIYNoFhaBWAYphGn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/NIYNoFhaBWAYphGn",
+          "cachedResultName": "Send Message"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "🔍 Looks like I could not find you in the client list.\nPlease check that the e-mail is entered correctly.\nIf everything is correct but access is missing — press the button below, I will forward the issue to an administrator.",
+            "telegram_id": "={{ $('When Executed by Another Workflow').first().json.user_id }}",
+            "message_type": "no_email",
+            "username": "={{ $('When Executed by Another Workflow').first().json.username }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telegram_id",
+              "displayName": "telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "line_id",
+              "displayName": "line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "author_id",
+              "displayName": "author_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "upsale_id",
+              "displayName": "upsale_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "request_index",
+              "displayName": "request_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": true
+            },
+            {
+              "id": "message_type",
+              "displayName": "message_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "files_array",
+              "displayName": "files_array",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array",
+              "removed": true
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        1536
+      ],
+      "id": "25773bc8-a52f-455c-a988-b43557a979a1",
+      "name": "Reply: User Not Found"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NIYNoFhaBWAYphGn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/NIYNoFhaBWAYphGn",
+          "cachedResultName": "Send Message"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "✅ Signed in! Now I know who you are.\nSend me any questions — I will answer or forward to an accountant.\nWhere shall we start?",
+            "telegram_id": "={{ $('When Executed by Another Workflow').first().json.user_id }}",
+            "message_type": "no_buttons"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telegram_id",
+              "displayName": "telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "line_id",
+              "displayName": "line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "author_id",
+              "displayName": "author_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "upsale_id",
+              "displayName": "upsale_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "message_for_validation",
+              "displayName": "message_for_validation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": true
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "request_index",
+              "displayName": "request_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": true
+            },
+            {
+              "id": "logs",
+              "displayName": "logs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": true
+            },
+            {
+              "id": "message_type",
+              "displayName": "message_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        1200
+      ],
+      "id": "ba4b4160-ba29-46b2-a1ec-9302a946dfa6",
+      "name": "Send To User"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NIYNoFhaBWAYphGn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/NIYNoFhaBWAYphGn",
+          "cachedResultName": "Send Message"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "We could not find you because your profile is private. Please contact our specialist @SupportContact and we will help you promptly",
+            "telegram_id": "={{ $('When Executed by Another Workflow').first().json.user_id }}",
+            "message_type": "no_buttons"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telegram_id",
+              "displayName": "telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "line_id",
+              "displayName": "line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "author_id",
+              "displayName": "author_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "upsale_id",
+              "displayName": "upsale_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "message_for_validation",
+              "displayName": "message_for_validation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": true
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "request_index",
+              "displayName": "request_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": true
+            },
+            {
+              "id": "logs",
+              "displayName": "logs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": true
+            },
+            {
+              "id": "message_type",
+              "displayName": "message_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -2512,
+        144
+      ],
+      "id": "6544bd5b-50cf-47b8-80ba-eb7853ceed01",
+      "name": "Reply: Private Profile"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NIYNoFhaBWAYphGn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/NIYNoFhaBWAYphGn",
+          "cachedResultName": "Send Message"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "✅ Information has been forwarded to the specialist.",
+            "telegram_id": "={{ $('When Executed by Another Workflow').first().json.user_id }}",
+            "message_type": "no_buttons"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telegram_id",
+              "displayName": "telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "line_id",
+              "displayName": "line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "author_id",
+              "displayName": "author_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "upsale_id",
+              "displayName": "upsale_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "message_for_validation",
+              "displayName": "message_for_validation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": true
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "request_index",
+              "displayName": "request_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": true
+            },
+            {
+              "id": "logs",
+              "displayName": "logs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": true
+            },
+            {
+              "id": "message_type",
+              "displayName": "message_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -2512,
+        480
+      ],
+      "id": "6b9b412e-150b-4dcf-8f5d-99523bca8c3a",
+      "name": "Send To Employee"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NIYNoFhaBWAYphGn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/NIYNoFhaBWAYphGn",
+          "cachedResultName": "Send Message"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "text": "=The client needs help signing in @{{ $('When Executed by Another Workflow').item.json.username }} Contact them and help them log into the bot ",
+            "telegram_id": 8282121286,
+            "message_type": "no_buttons"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telegram_id",
+              "displayName": "telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "line_id",
+              "displayName": "line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "author_id",
+              "displayName": "author_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "upsale_id",
+              "displayName": "upsale_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "message_for_validation",
+              "displayName": "message_for_validation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": true
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "request_index",
+              "displayName": "request_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": true
+            },
+            {
+              "id": "logs",
+              "displayName": "logs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": true
+            },
+            {
+              "id": "message_type",
+              "displayName": "message_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -2928,
+        304
+      ],
+      "id": "cf074342-62a2-4d67-b02c-08bc62d65388",
+      "name": "Send To User (Action)"
+    }
+  ],
+  "connections": {
+    "Route By Action Type": {
+      "main": [
+        [
+          {
+            "node": "If File Exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Upsell Branch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Branch: Client-Employee Main",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get All 1C Subscribers",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Branch: Client-Employee Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Branch: Business Assist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By User Status": {
+      "main": [
+        [
+          {
+            "node": "Rule 1: Main",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rule 5: Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rule 7: Auto AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rule 9: Business Assist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "If Help Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Active Sessions": {
+      "main": [
+        [
+          {
+            "node": "If Email Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add User": {
+      "main": [
+        [
+          {
+            "node": "Send To User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Help Requested": {
+      "main": [
+        [
+          {
+            "node": "Route By Rule",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get User Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Username Exists": {
+      "main": [
+        [
+          {
+            "node": "Reply: Private Profile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send To Employee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Data": {
+      "main": [
+        [
+          {
+            "node": "Route By Action Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Rule": {
+      "main": [
+        [
+          {
+            "node": "Send To User (Action)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rule 1: Main (Initial)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If File Exists": {
+      "main": [
+        [
+          {
+            "node": "Rule 5: Action (Initial)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Yandex LLM: Classify Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yandex LLM: Classify Intent": {
+      "main": [
+        [
+          {
+            "node": "Parse LLM Routing Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse LLM Routing Response": {
+      "main": [
+        [
+          {
+            "node": "Route By User Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All 1C Subscribers": {
+      "main": [
+        [
+          {
+            "node": "Filter Active Sessions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Email Exists": {
+      "main": [
+        [
+          {
+            "node": "Add User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply: User Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1C SOAP: Update User Status": {
+      "main": [
+        [
+          {
+            "node": "Set Status: In 1C",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply: User Not Found": {
+      "main": [
+        [
+          {
+            "node": "Set Status: Verified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send To User": {
+      "main": [
+        [
+          {
+            "node": "1C SOAP: Update User Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply: Private Profile": {
+      "main": [
+        [
+          {
+            "node": "Set Status: Awaiting Verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send To Employee": {
+      "main": [
+        [
+          {
+            "node": "Set Status: Active",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send To User (Action)": {
+      "main": [
+        [
+          {
+            "node": "If Username Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "hBZwQrHm6Mr2oedP",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

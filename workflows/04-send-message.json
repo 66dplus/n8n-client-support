@@ -1,0 +1,2067 @@
+{
+  "name": "Send Message",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "telegram_id",
+              "type": "number"
+            },
+            {
+              "name": "text"
+            },
+            {
+              "name": "user_id"
+            },
+            {
+              "name": "line_id"
+            },
+            {
+              "name": "author_id"
+            },
+            {
+              "name": "upsale_id"
+            },
+            {
+              "name": "request_id"
+            },
+            {
+              "name": "request_index",
+              "type": "number"
+            },
+            {
+              "name": "message_type"
+            },
+            {
+              "name": "session_id"
+            },
+            {
+              "name": "file_id"
+            },
+            {
+              "name": "file_name"
+            },
+            {
+              "name": "files_array",
+              "type": "array"
+            },
+            {
+              "name": "username"
+            },
+            {
+              "name": "media_group"
+            },
+            {
+              "name": "file_type",
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "id": "4195a546-16e5-4889-8665-2197f1c63071",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -1568,
+        2432
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.telegram_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "number",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "66cd6642-0ffa-42e7-a6ea-0c98f87f06f1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Message for Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "be9ada0d-ccde-4cc2-be0d-c65b51645b39",
+                    "leftValue": "={{ $json.line_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Message to 1C Connect line"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "782011ca-5541-40ae-80d8-640251ab82d2",
+                    "leftValue": "={{ $json.line_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Direct message in 1C Connect"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1360,
+        2416
+      ],
+      "id": "0b1fc62a-fcac-492e-89bf-842087164007",
+      "name": "Route By Channel"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "no_buttons",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "899f2f7e-b111-4281-bfe6-eb098a49966a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_buttons"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "013a8cb0-c0b9-4a63-9e67-de10eca2e9f9",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "upsale",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "upsale"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "51fe4c9f-9eae-4b0f-983a-841519f748a1",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "ai_answer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ai_answer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "98d4d16a-84f5-4e5e-a2f8-b66f188f04de",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "no_email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6a2a37ed-8ec8-413b-900c-e84228eaaa2b",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "human_answer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "human_answer"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -352,
+        752
+      ],
+      "id": "284fde06-e3f0-46b2-bc6c-726764f3b363",
+      "name": "Route By Telegram Action"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "logs",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7c19b818-c90e-4b6c-b9b3-237617aed98d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "logs"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f6b6248e-0cb7-4ef9-a001-049d68400c0b",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4ae6fc74-4a73-4559-bc6c-211fbcbef569",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "validation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "validation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -352,
+        2336
+      ],
+      "id": "109401a6-fc5d-426f-9247-8e07daaacde6",
+      "name": "Route By 1C Action"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "validation_verification",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "767fcca0-f5b1-4788-97f0-702754b0cfeb"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "validation_verification"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "71e349d9-7ea2-4386-8fe5-b2baadbbfec0",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "validation_no_buttons",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "validation_confirm"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -96,
+        2768
+      ],
+      "id": "73d688c0-7340-4204-99a7-a519d9ee74bc",
+      "name": "Route By 1C Sub-Action"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dea79dbd-bd85-4c37-a0e9-3ad7acd1ffc5",
+              "leftValue": "={{ $json.files_array }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        464,
+        2352
+      ],
+      "id": "04efde1f-e5be-4d62-ae43-a2815a2a04f8",
+      "name": "If File Attached"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1328,
+        2352
+      ],
+      "id": "a3f7b0f0-a2df-49c9-84b6-ef011caa6297",
+      "name": "Telegram: Get File",
+      "webhookId": "aeb641be-d3ae-4d6b-bc88-b251d11679a7",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "NomoMeUY5qZWgp0R",
+          "name": "AssistantBot"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        3520
+      ],
+      "id": "b2bd7569-5702-4630-8499-0ccf30972ac5",
+      "name": "Telegram: Get File (Verification)",
+      "webhookId": "aeb641be-d3ae-4d6b-bc88-b251d11679a7",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "NomoMeUY5qZWgp0R",
+          "name": "AssistantBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "files_array",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        736,
+        2336
+      ],
+      "id": "84afc66f-64ed-4562-b258-2f9ee96f3895",
+      "name": "Split Out Files"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1072,
+        2336
+      ],
+      "id": "3a667e44-7df1-443c-a151-7c7f8de7fcbb",
+      "name": "Loop Over Files"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "no_email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "94212a3e-6772-4efb-860f-9c510b985a14"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "44cb51f9-aba3-40e5-aa5a-6a4430efb2f3",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "2_hours",
+                    "operator": {
+                      "type": "string",
+                      "operation": "endsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "2_hours"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "122afe87-87af-49e3-a28d-b55db67d83b7",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "2_days",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "2_days"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        800
+      ],
+      "id": "a35ac525-5016-49a1-970a-74849c5345f1",
+      "name": "Route By File Type"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1088,
+        976
+      ],
+      "id": "64ddef42-3dce-417b-b6bd-14433d5c5523",
+      "name": "Loop Over Files (Action)"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        1328
+      ],
+      "id": "534d220a-a817-4300-b859-827cff80935e",
+      "name": "Loop Over Files (Verification)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c83e9aa5-8d5e-43d1-a0a8-95bc7657216e",
+              "leftValue": "={{ $json.username }}",
+              "rightValue": "no_username",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4ac05878-b9d5-4496-b885-e08df99c8f73",
+      "name": "If Username Exists"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('When Executed by Another Workflow').item.json.telegram_id }}\",\n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }},\n  \"parse_mode\": \"HTML\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        16
+      ],
+      "id": "91b60635-aaf5-47fb-b46e-0e71c9e85cd2",
+      "name": "Telegram: Send Message",
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chat_id || $json.telegram_id }},\n  \"text\": {{ JSON.stringify($json.text || $node[\"RAG Agent\"].json.answer) }},\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"👍 Connect / Submit request\",\n          \"callback_data\": \"upsale_{{ $json.upsale_id }}\"\n        }\n      ],\n      [\n        {\n          \"text\": \"✅ Helpful\",\n          \"callback_data\": \"help_yes_{{ $json.session_id }}\"\n        },\n        {\n          \"text\": \"❌ Not helpful\",\n          \"callback_data\": \"help_no_{{ $json.session_id }}\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        224
+      ],
+      "id": "36178dab-bf98-4538-b482-b9a37d8d4aae",
+      "name": "Telegram: Send Upsell Message",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('When Executed by Another Workflow').item.json.telegram_id }}\",\n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }},\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"Help with sign-in\",\n          \"callback_data\": \"need_help_{{ $json.username }}\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        688,
+        560
+      ],
+      "id": "0e6f4e08-b11e-4094-a491-c1bb3e9ac309",
+      "name": "Telegram: Send Verification (No Email)",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('When Executed by Another Workflow').item.json.telegram_id }}\",\n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }},\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"Help with sign-in\",\n          \"callback_data\": \"need_help_{{ $json.username }}\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1360,
+        992
+      ],
+      "id": "9b9506b0-7adc-4e47-a0f9-74ac5aef62ae",
+      "name": "Telegram: Send Unverified User Message",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "user_status",
+          "mode": "list",
+          "cachedResultName": "user_status"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('When Executed by Another Workflow').item.json.telegram_id }}",
+            "verification_status": "2_hours"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_id",
+              "displayName": "status_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_user_id",
+              "displayName": "1c_connect_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_line_id",
+              "displayName": "1c_connect_line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_update",
+              "displayName": "last_update",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "verification_status",
+              "displayName": "verification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1648,
+        992
+      ],
+      "id": "78570d35-833b-42a2-ad46-7c63dfb0937e",
+      "name": "Set Status: Sent",
+      "credentials": {
+        "postgres": {
+          "id": "PwXSReVLewsgYkuI",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('When Executed by Another Workflow').item.json.telegram_id }}\",\n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }},\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"Help with sign-in\",\n          \"callback_data\": \"need_help_{{ $json.username }}\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1376,
+        1344
+      ],
+      "id": "85595d5f-5a84-4b3b-abf0-f69eb0e830cb",
+      "name": "Telegram: Send Unverified User Message (No Username)",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "user_status",
+          "mode": "list",
+          "cachedResultName": "user_status"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('When Executed by Another Workflow').item.json.telegram_id }}",
+            "verification_status": "2_days"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_id",
+              "displayName": "status_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_user_id",
+              "displayName": "1c_connect_user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "1c_connect_line_id",
+              "displayName": "1c_connect_line_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_update",
+              "displayName": "last_update",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "verification_status",
+              "displayName": "verification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1664,
+        1344
+      ],
+      "id": "9546e443-774e-4e4e-b896-49699004b9d7",
+      "name": "Set Status: Sent (Verification)",
+      "credentials": {
+        "postgres": {
+          "id": "PwXSReVLewsgYkuI",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('When Executed by Another Workflow').item.json.telegram_id }}\",\n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }},\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"✅ Helpful\",\n          \"callback_data\": \"help_yes_ai_{{ $json.session_id }}\"\n        },\n        {\n          \"text\": \"❌ Not helpful\",\n          \"callback_data\": \"help_no_ai_{{ $json.session_id }}\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        416
+      ],
+      "id": "915705d4-0d36-4dcb-a51c-1e39dd91f16b",
+      "name": "Telegram: Send Feedback (AI)",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('When Executed by Another Workflow').item.json.telegram_id }}\",\n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }},\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"✅ Helpful\",\n          \"callback_data\": \"help_yes_human_{{ $json.session_id }}\"\n        },\n        {\n          \"text\": \"❌ Not helpful\",\n          \"callback_data\": \"help_no_human_{{ $json.session_id }}\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        288,
+        1424
+      ],
+      "id": "e29f6e56-b37a-47af-b703-61a690ea3590",
+      "name": "Telegram: Send Feedback (Human)",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "content": "## Notification for unverified users\n\nAfter 2 hours\nAfter 2 days",
+        "height": 144
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1312,
+        784
+      ],
+      "typeVersion": 1,
+      "id": "9b97b70a-0644-4a65-af52-2781de3fdd29",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/line/send/message",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \n  \"line_id\": \"{{ $('When Executed by Another Workflow').item.json.line_id }}\", \n  \"user_id\": \"{{ $('When Executed by Another Workflow').item.json.user_id }}\", \n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }}, \n  \"author_id\": \"{{ $('When Executed by Another Workflow').item.json.user_id }}\",\n  \"bot_as_user\": true,\n  \"bot_as_spec\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        160,
+        2080
+      ],
+      "id": "4354aa08-9daa-41de-be72-06472a30a6fd",
+      "name": "1C: Send Log",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "bTLhlLuVrBUUNuwS",
+          "name": "<RENAME ME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/line/send/message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \n  \"line_id\": \"{{ $('When Executed by Another Workflow').item.json.line_id }}\", \n  \"user_id\": \"{{ $('When Executed by Another Workflow').item.json.user_id }}\", \n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }}, \n  \"author_id\": \"{{ $('When Executed by Another Workflow').item.json.author_id }}\",\n  \"bot_as_user\": true,\n  \"bot_as_spec\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        736,
+        2560
+      ],
+      "id": "06018357-bc9f-474b-b94f-8a4bbe1ea776",
+      "name": "1C: Send Message To Action Line",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cfc5f1b0-fe11-4180-b748-3b1d3b04aeeb",
+              "leftValue": "={{ $('When Executed by Another Workflow').item.json.text || $json.caption}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1328,
+        2096
+      ],
+      "id": "da8afe2d-6366-4a5a-b86d-16fba8fab6a3",
+      "name": "If Caption Exists"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f94c3319-2c2b-4979-aa92-f10adf7a41b7",
+              "leftValue": "={{ $('When Executed by Another Workflow').item.json.file_type }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1552,
+        2112
+      ],
+      "id": "70ed8e1e-1eda-48ad-aab8-1b12c344d10d",
+      "name": "If First File In Group"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/line/send/message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \n  \"line_id\": \"{{ $('When Executed by Another Workflow').item.json.line_id }}\", \n  \"user_id\": \"{{ $('When Executed by Another Workflow').item.json.user_id }}\", \n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }}, \n  \"author_id\": \"{{ $('When Executed by Another Workflow').item.json.author_id }}\",\n  \"bot_as_user\": true,\n  \"bot_as_spec\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1808,
+        2096
+      ],
+      "id": "df830aea-4455-4a2a-b7d3-1259fed4eece",
+      "name": "1C: Send Caption"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/line/send/file/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "meta",
+              "value": "={{ JSON.stringify({\n  line_id: $('When Executed by Another Workflow').item.json.line_id,\n  user_id: $('When Executed by Another Workflow').item.json.user_id,\n  author_id: $('When Executed by Another Workflow').item.json.author_id,\n  caption: $('When Executed by Another Workflow').item.json.text || \"\",\n  file_name: $json.result.file_path.split('/').pop(), // <-- CHANGE HERE\n  bot_as_user: true,\n  bot_as_spec: false\n}) }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1552,
+        2352
+      ],
+      "id": "9db3151a-e02e-4f3e-b3f2-491aad19f133",
+      "name": "1C: Send File",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b6534a74-27ef-41c7-a0a7-89f1d294b11f",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1824,
+        2352
+      ],
+      "id": "9a7e24dc-be06-40e5-91c1-9fa40640953f",
+      "name": "If Telegram Error"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/line/send/message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \n  \"line_id\": \"{{ $('When Executed by Another Workflow').item.json.line_id }}\", \n  \"user_id\": \"{{ $('When Executed by Another Workflow').item.json.user_id }}\", \n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text + \"\\n\\nThe user sent a file but it is too large or there was a download problem\") }}, \n  \"author_id\": \"{{ $('When Executed by Another Workflow').item.json.author_id }}\",\n  \"bot_as_user\": true,\n  \"bot_as_spec\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2112,
+        2336
+      ],
+      "id": "6643efc4-d149-4fdb-8690-4a00fe9f2c47",
+      "name": "1C: Send Error Message",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/line/send/message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \n  \"line_id\": \"{{ $('When Executed by Another Workflow').item.json.line_id }}\", \n  \"user_id\": \"<ONEC_CONNECT_VERIFICATION_USER_ID>\", \n  \"text\": {{ JSON.stringify(\"🔍 Please verify question number #\" + $json.request_index + \"\\n\\n\" + $('When Executed by Another Workflow').item.json.text + \"\\n\\n⌨️ Text commands:\\nConfirm #\" + $json.request_index + \"\\nCustom #\" + $json.request_index) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        176,
+        2624
+      ],
+      "id": "b15da80a-a81a-4abd-a085-18bb1b417f7c",
+      "name": "1C: Send Verification Request",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/line/send/message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \n  \"line_id\": \"{{ $('When Executed by Another Workflow').item.json.line_id }}\", \n  \"user_id\": \"{{ $('When Executed by Another Workflow').item.json.author_id }}\", \n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        176,
+        2928
+      ],
+      "id": "d58e314c-9eeb-4ffb-aecc-8e3305097c6f",
+      "name": "1C: Send Verification Template",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dea79dbd-bd85-4c37-a0e9-3ad7acd1ffc5",
+              "leftValue": "={{ $('When Executed by Another Workflow').first().json.file_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "98f38ec3-3f15-4754-93c1-a8b526b029da",
+              "leftValue": "={{ $('When Executed by Another Workflow').first().json.file_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        3680
+      ],
+      "id": "d4ba9f4e-7e06-4f45-a65e-d3afc6a91e17",
+      "name": "If File Exists (Verification)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/line/send/file/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "meta",
+              "value": "={{ JSON.stringify({\n  line_id: $('When Executed by Another Workflow').item.json.line_id,\n  user_id: $('When Executed by Another Workflow').item.json.user_id,\n  author_id: $('When Executed by Another Workflow').item.json.author_id,\n  caption: $('When Executed by Another Workflow').item.json.text || \"\",\n  file_name: $json.result.file_path.split('/').pop(), // <-- CHANGE HERE\n  bot_as_user: true,\n  bot_as_spec: false\n}) }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        256,
+        3520
+      ],
+      "id": "a272cc06-17e8-4f72-a1d2-84518f8a6474",
+      "name": "1C: Send File To User",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cfc5f1b0-fe11-4180-b748-3b1d3b04aeeb",
+              "leftValue": "={{ $('When Executed by Another Workflow').item.json.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        3520
+      ],
+      "id": "284cd4b5-00a8-4507-96ba-8d3332413f60",
+      "name": "If Caption Exists (Verification)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/line/send/message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \n  \"line_id\": \"{{ $('When Executed by Another Workflow').item.json.line_id }}\", \n  \"user_id\": \"{{ $('When Executed by Another Workflow').item.json.user_id }}\", \n  \"text\": {{ JSON.stringify($('When Executed by Another Workflow').item.json.text) }}, \n  \"author_id\": \"{{ $('When Executed by Another Workflow').item.json.author_id }}\",\n  \"bot_as_user\": true,\n  \"bot_as_spec\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        672,
+        3536
+      ],
+      "id": "a6bf8102-ebfb-4500-ad5d-c89d2f08c353",
+      "name": "1C: Send Caption (Verification)",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://push.1c-connect.com/v1/colleague/send/message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "authorization",
+              "value": "Basic <ONEC_CONNECT_BASIC_AUTH_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "author_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.author_id }}"
+            },
+            {
+              "name": "recepient_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.user_id }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $('When Executed by Another Workflow').item.json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        48,
+        3856
+      ],
+      "id": "0b8e775a-8bbd-4abf-95ef-6f4de9cd40dd",
+      "name": "1C: Send Message To User",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "content": "## Send file to connect",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        2160
+      ],
+      "typeVersion": 1,
+      "id": "bba50ab4-79be-4136-a9b9-8beb18bd5a2c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Connect - Telegram",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        3360
+      ],
+      "typeVersion": 1,
+      "id": "50e38f31-048b-4967-b7ed-05507c621dc2",
+      "name": "Sticky Note2"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Route By Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Channel": {
+      "main": [
+        [
+          {
+            "node": "Route By Telegram Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route By 1C Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If File Exists (Verification)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Telegram Action": {
+      "main": [
+        [
+          {
+            "node": "If Username Exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: Send Upsell Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: Send Feedback (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route By File Type",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: Send Feedback (Human)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By 1C Action": {
+      "main": [
+        [
+          {
+            "node": "1C: Send Log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If File Attached",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route By 1C Sub-Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By 1C Sub-Action": {
+      "main": [
+        [
+          {
+            "node": "1C: Send Verification Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "1C: Send Verification Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If File Attached": {
+      "main": [
+        [
+          {
+            "node": "Split Out Files",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "1C: Send Message To Action Line",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: Get File": {
+      "main": [
+        [
+          {
+            "node": "1C: Send File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: Get File (Verification)": {
+      "main": [
+        [
+          {
+            "node": "1C: Send File To User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Files": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Files": {
+      "main": [
+        [
+          {
+            "node": "If Caption Exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: Get File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By File Type": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Send Verification (No Email)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Files (Action)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Files (Verification)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Files (Action)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Telegram: Send Unverified User Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Files (Verification)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Telegram: Send Unverified User Message (No Username)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Username Exists": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Telegram: Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: Send Unverified User Message": {
+      "main": [
+        [
+          {
+            "node": "Set Status: Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Status: Sent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Files (Action)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: Send Unverified User Message (No Username)": {
+      "main": [
+        [
+          {
+            "node": "Set Status: Sent (Verification)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Status: Sent (Verification)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Files (Verification)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Caption Exists": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If First File In Group",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If First File In Group": {
+      "main": [
+        [
+          {
+            "node": "1C: Send Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1C: Send File": {
+      "main": [
+        [
+          {
+            "node": "If Telegram Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Telegram Error": {
+      "main": [
+        [
+          {
+            "node": "1C: Send Error Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If File Exists (Verification)": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Get File (Verification)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "1C: Send Message To User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1C: Send File To User": {
+      "main": [
+        [
+          {
+            "node": "If Caption Exists (Verification)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Caption Exists (Verification)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "1C: Send Caption (Verification)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "hBZwQrHm6Mr2oedP",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

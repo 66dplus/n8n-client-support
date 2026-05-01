@@ -1,0 +1,1049 @@
+{
+  "name": "RAG Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "qwery"
+            },
+            {
+              "name": "system_prompt_rag"
+            },
+            {
+              "name": "system_prompt_enrich"
+            }
+          ]
+        }
+      },
+      "id": "3193d890-6f18-4863-bcf3-39482ec8b3f2",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -6544,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://<QDRANT_HOST>:<QDRANT_PORT>/collections/Bonya/points/query",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"filter\": {\n      \"should\": $json.filters.map(f => ({\n        \"must\": [\n          {\n            \"key\": \"parent_id\",\n            \"match\": {\n              \"value\": f.parent_id\n            }\n          },\n          {\n            \"key\": \"category\",\n            \"match\": {\n              \"value\": f.category\n            }\n          }\n        ]\n      }))\n    },\n    \"with_payload\": true,\n    \"limit\": 500\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -3760,
+        256
+      ],
+      "id": "2b5e5510-48da-4ceb-a94d-bb50b01700a4",
+      "name": "Qdrant: Fetch Parent Chunks",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0c42c2f2-79e1-4447-9647-d1d1046b4d94",
+              "name": "qwery",
+              "value": "={{ $('When Executed by Another Workflow').item.json.qwery }}",
+              "type": "string"
+            },
+            {
+              "id": "46277bcf-169f-4fe9-a9ce-e96cf1c464d5",
+              "name": "system_prompt_enrich",
+              "value": "={{ $json.prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "c094dbb8-c235-4b3f-8d5e-a076afb4ffe6",
+              "name": "system_prompt_rag",
+              "value": "={{ $('Get RAG Prompt').item.json.prompt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5600,
+        256
+      ],
+      "id": "96e9da56-5409-4438-9bb8-582d438ba282",
+      "name": "Set Query Fields",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://llm.api.cloud.yandex.net/foundationModels/v1/completion",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Content-Type\": \"application/json\",\n  \"Authorization\": \"Api-Key <YANDEX_LLM_API_KEY>\"\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"modelUri\": \"gpt://<YANDEX_FOLDER_ID>/yandexgpt-lite\",\n    \"completionOptions\": {\n      \"maxTokens\": 4000,\n      \"stream\": false,\n      \"temperature\": 0.2\n    },\n    \"messages\": [\n      {\n        \"role\": \"system\",\n        \"text\": $json.system_prompt_enrich\n      },\n      {\n        \"role\": \"user\",\n        \"text\": \"Client question: \" + $('Set Query Fields').first().json.qwery\n      }\n    ]\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -5312,
+        256
+      ],
+      "id": "526cb500-b233-4418-ace3-3e1112f9a81a",
+      "name": "Yandex LLM: Enrich Query",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://llm.api.cloud.yandex.net/foundationModels/v1/textEmbedding",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Content-Type\": \"application/json\",\n  \"Authorization\": \"Api-Key <YANDEX_LLM_API_KEY>\"\n}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "modelUri",
+              "value": "emb://<YANDEX_FOLDER_ID>/text-search-query/latest"
+            },
+            {
+              "name": "text",
+              "value": "={{ \n  (() => {\n    const val1 = $json.result?.alternatives?.[0]?.message?.text;\n    const val2 = $('Set Query Fields').item.json.qwery;\n    const forbidden = /I cannot discuss this topic|error/i;\n\n    // If the first value exists and is NOT forbidden — take it. \n    // Otherwise check the second the same way. \n    // If the second is also \"bad\" — take the third.\n    return (val1 && !forbidden.test(val1)) ? val1 : ((val2 && !forbidden.test(val2)) ? val2 : val3);\n  })() \n}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -5056,
+        256
+      ],
+      "id": "76f46b49-e70d-4f66-9abe-5d5e4c892e8f",
+      "name": "Yandex: Compute Embedding",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "operation": "queryPoints",
+        "collectionName": {
+          "__rl": true,
+          "value": "=Bonya",
+          "mode": "name"
+        },
+        "query": "=[{{ $json.embedding }}]",
+        "scoreThreshold": null,
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        -4848,
+        256
+      ],
+      "id": "98e90360-050f-4b7d-a565-51b3daf3798e",
+      "name": "Qdrant: Query Points",
+      "alwaysOutputData": true,
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "HVQ6gUBkibtfe2Vd",
+          "name": "Qdrant account 2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "result.points",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -4656,
+        256
+      ],
+      "id": "4c4723ac-83a7-4e66-8d21-ae00b22b3e1b",
+      "name": "Split Out Hits",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "20d11e5f-7a68-4794-9185-d3a930e42394",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 0.3,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -4224,
+        256
+      ],
+      "id": "839f9de9-4258-4c54-b0e5-01c6894efec2",
+      "name": "Filter By Score",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const initialHits = $('Filter By Score').all();\nconst httpInput = $input.first().json;\nlet allDownloadedChunks = [];\n\nif (httpInput.result && Array.isArray(httpInput.result.points)) {\n    allDownloadedChunks = httpInput.result.points.map(p => ({\n        ...p.payload,\n        score: p.score\n    }));\n}\n\nconst getChunkIndex = (payload) => payload?.chunk_index ?? payload?.index ?? 0;\n\n// FIX 3: dedup by parent_id — top-10 unique documents\nconst seenParents = new Set();\nconst top10Hits = initialHits\n    .sort((a, b) => (b.json.score || 0) - (a.json.score || 0))\n    .filter(hit => {\n        const payload = hit.json.payload || hit.json;\n        const pId = payload.parent_id;\n        if (seenParents.has(pId)) return false;\n        seenParents.add(pId);\n        return true;\n    })\n    .slice(0, 10);\n\nconst groupedHits = {};\nfor (const hit of top10Hits) {\n    const payload = hit.json.payload || hit.json;\n    const pId = payload.parent_id;\n    const score = hit.json.score || 0;\n    const index = getChunkIndex(payload);\n\n    if (!groupedHits[pId]) {\n        groupedHits[pId] = { maxScore: score, targetIndices: new Set() };\n    }\n    if (score > groupedHits[pId].maxScore) groupedHits[pId].maxScore = score;\n    groupedHits[pId].targetIndices.add(index);\n}\n\nconst finalContextObjects = [];\n\nfor (const pId in groupedHits) {\n    const hitData = groupedHits[pId];\n    const articleChunks = allDownloadedChunks.filter(c => c.parent_id === pId);\n    \n    if (articleChunks.length === 0) continue;\n\n    const existingIndices = new Set(articleChunks.map(c => getChunkIndex(c)));\n    let selectedChunks = [];\n    \n    if (articleChunks.length <= 8) {\n        selectedChunks = articleChunks;\n    } else {\n        const indicesToKeep = new Set();\n        \n        // FIX 1: threshold lowered to match real scores\n        const windowSize = hitData.maxScore >= 0.4 ? 1 : 0;\n\n        for (const targetIdx of hitData.targetIndices) {\n            for (let i = -windowSize; i <= windowSize; i++) {\n                const idx = targetIdx + i;\n                if (existingIndices.has(idx)) indicesToKeep.add(idx);\n            }\n        }\n        \n        selectedChunks = articleChunks.filter(c => indicesToKeep.has(getChunkIndex(c)));\n        if (selectedChunks.length === 0) selectedChunks = articleChunks.slice(0, 3);\n    }\n\n    selectedChunks.sort((a, b) => getChunkIndex(a) - getChunkIndex(b));\n\n    if (selectedChunks.length > 0) {\n        const gluedText = selectedChunks.map(c => c.text).filter(Boolean).join('\\n');\n        finalContextObjects.push({\n            parent_id: pId,\n            score: hitData.maxScore,\n            text: gluedText\n        });\n    }\n}\n\nfinalContextObjects.sort((a, b) => b.score - a.score);\n\nconst formattedStrings = finalContextObjects.map((obj, index) => {\n    return `Source ID (Context ${index + 1})\\nParent ID: ${obj.parent_id}\\nText:\\n${obj.text}`;\n});\n\nreturn [{\n    json: {\n        llm_context: formattedStrings.join('\\n\\n___\\n\\n') || \"Context not found\"\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3424,
+        256
+      ],
+      "id": "3597b58e-4ebf-458a-8cf7-b3a74f050491",
+      "name": "Build LLM Context",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d73253bc-6c42-4e57-b6aa-e51602f32622",
+              "leftValue": "={{ $('Build LLM Context').item.json.llm_context }}",
+              "rightValue": "=ID: No ID\nText:\nText missing",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1664,
+        256
+      ],
+      "id": "0de28941-6e91-4204-a542-2ba3c87de079",
+      "name": "If Context Exists",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ffb66a02-28da-4fe1-95af-93053f216ca8",
+              "leftValue": "={{ $('Parse RAG Response').item.json.success }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        432
+      ],
+      "id": "d36aba77-6b3d-4f0a-b9b9-545d34454bf8",
+      "name": "If Answer Exists",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3981c8a4-5022-409e-ad54-7ca68356e37a",
+              "name": "answer",
+              "value": "={{ $('Parse RAG Response').item.json.answer }}",
+              "type": "string"
+            },
+            {
+              "id": "107002aa-8e86-42d7-ab88-77708b141d3d",
+              "name": "=sucsess",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "0897b6b5-1525-4566-a336-541eb149e7eb",
+              "name": "formattedText",
+              "value": "={{ $if($('Build LLM Context').isExecuted, $('Build LLM Context').item.json.llm_context ?? null, null) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        416
+      ],
+      "id": "42ef129d-92ab-4a31-ab67-ffb8210591f1",
+      "name": "Set Success Output",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3981c8a4-5022-409e-ad54-7ca68356e37a",
+              "name": "answer",
+              "value": "=no_answer",
+              "type": "string"
+            },
+            {
+              "id": "107002aa-8e86-42d7-ab88-77708b141d3d",
+              "name": "=sucsess",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "37e2e439-6579-49b3-b9b1-0b555ec63755",
+              "name": "formattedText",
+              "value": "={{ $if($('Build LLM Context').isExecuted, $('Build LLM Context').item.json.llm_context ?? null, null) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "053f3c67-16c5-400f-b3c6-4fb040a2dd92",
+      "name": "Set Failure Output",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ap4REJUMluuL25g8",
+          "mode": "list",
+          "cachedResultName": "prompts",
+          "cachedResultUrl": "/projects/UM2f2tC1VKbCOEXK/datatables/ap4REJUMluuL25g8"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "model",
+              "keyValue": "RAG_Test"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -6128,
+        400
+      ],
+      "id": "0182e513-bbfc-46c5-9776-ac26aad35aec",
+      "name": "Get RAG Prompt",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ap4REJUMluuL25g8",
+          "mode": "list",
+          "cachedResultName": "prompts",
+          "cachedResultUrl": "/projects/UM2f2tC1VKbCOEXK/datatables/ap4REJUMluuL25g8"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "model",
+              "keyValue": "Query Enrichment"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -5840,
+        400
+      ],
+      "id": "c324b82e-eebb-4f70-8a00-55f589971661",
+      "name": "Get Enrich Prompt",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "maxItems": 8
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -4448,
+        256
+      ],
+      "id": "7d0da3db-bdd5-4eed-be4b-7fa15ec26f69",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Use a Map to store unique ID + Category combinations\nconst uniqueMap = new Map();\n\nitems.forEach(item => {\n    // Check for data presence to avoid errors\n    const payload = item.json.payload;\n    if (payload && payload.parent_id && payload.category) {\n        const key = `${payload.parent_id}|${payload.category}`;\n        if (!uniqueMap.has(key)) {\n            uniqueMap.set(key, {\n                parent_id: payload.parent_id,\n                category: payload.category\n            });\n        }\n    }\n});\n\n// Convert the Map back into an array of objects\nconst filters = Array.from(uniqueMap.values());\n\nreturn [{\n    json: {\n        filters: filters // Returns: [{ \"parent_id\": \"Article 1\", \"category\": \"Lawyer\" }, ...]\n    }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4048,
+        256
+      ],
+      "id": "d3c10793-b961-4229-b5a6-a516129001f1",
+      "name": "Deduplicate Parents",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1cb2521b-e79f-47a4-bb60-9d03f1ec7c75",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 0.65,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -2784,
+        256
+      ],
+      "id": "fbb22d7e-a71a-4d29-bfdf-b01863d80663",
+      "name": "Filter Upsell Hits",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "result.points",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -2992,
+        256
+      ],
+      "id": "4bcb2a8f-50e6-4852-a053-eec5271b50e4",
+      "name": "Split Out Upsell Hits",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const initialHits = $('Filter Upsell Hits').all();\nconst httpInput = $input.first().json;\nlet allDownloadedChunks = [];\n\n// 1. Safe chunk extraction\nif (httpInput.result && Array.isArray(httpInput.result.points)) {\n    allDownloadedChunks = httpInput.result.points.map(p => p.payload);\n} else if (Array.isArray(httpInput)) {\n    allDownloadedChunks = httpInput.map(p => p.payload || p);\n}\n\n// ✅ Helper to get an index (universal: chunk_index, index, or 0)\nconst getChunkIndex = (payload) => {\n    return payload?.chunk_index ?? payload?.index ?? 0;\n};\n\n// 2. Top-5 hits by relevance\nconst top5Hits = initialHits\n    .sort((a, b) => (b.json.score || 0) - (a.json.score || 0))\n    .slice(0, 5);\n\nconst groupedHits = {};\nfor (const hit of top5Hits) {\n    const payload = hit.json.payload || hit.json;\n    // ✅ Group by service_name (upsell specifics)\n    const pId = payload.service_name;\n    const score = hit.json.score || 0;\n    \n    // ✅ Use the helper instead of accessing the field directly\n    const index = getChunkIndex(payload);\n\n    if (!pId) continue; // Skip records without service_name\n\n    if (!groupedHits[pId]) {\n        groupedHits[pId] = {\n            maxScore: score,\n            targetIndices: new Set()\n        };\n    }\n    if (score > groupedHits[pId].maxScore) {\n        groupedHits[pId].maxScore = score;\n    }\n    groupedHits[pId].targetIndices.add(index);\n}\n\nconst finalContextObjects = [];\nfor (const pId in groupedHits) {\n    const hitData = groupedHits[pId];\n    \n    // ✅ Filter chunks for the service and sort by index via the helper\n    const articleChunks = allDownloadedChunks\n        .filter(c => c.service_name === pId)\n        .sort((a, b) => getChunkIndex(a) - getChunkIndex(b));\n        \n    if (articleChunks.length === 0) continue;\n\n    let selectedChunks = [];\n    \n    // Chunk selection logic\n    if (articleChunks.length <= 8) {\n        // Short service — take everything\n        selectedChunks = articleChunks;\n    } else {\n        const indicesToKeep = new Set();\n        const windowSize = hitData.maxScore >= 0.79 ? 1 : 0;\n\n        for (const targetIdx of hitData.targetIndices) {\n            if (typeof targetIdx === 'number') {\n                for (let i = -windowSize; i <= windowSize; i++) {\n                    const idx = targetIdx + i;\n                    // ✅ Bounds check to avoid going below zero or past the array\n                    if (idx >= 0 && idx < articleChunks.length) {\n                        indicesToKeep.add(idx);\n                    }\n                }\n            }\n        }\n        \n        // ✅ Filter via the helper\n        selectedChunks = articleChunks.filter(c => indicesToKeep.has(getChunkIndex(c)));\n        \n        // ✅ FALLBACK: if the window returned nothing — take the first 3 service chunks\n        if (selectedChunks.length === 0 && hitData.targetIndices.size > 0) {\n            selectedChunks = articleChunks.slice(0, 3);\n        }\n    }\n\n    // Build the final object only if there is text\n    if (selectedChunks.length > 0) {\n        const gluedText = selectedChunks\n            .map(c => c.text)\n            .filter(Boolean) // Strip empty values\n            .join('\\n');\n        \n        if (gluedText.trim()) {\n            finalContextObjects.push({\n                service_name: pId,\n                score: hitData.maxScore,\n                text: gluedText\n            });\n        }\n    }\n}\n\n// Sort by relevance\nfinalContextObjects.sort((a, b) => b.score - a.score);\n\n// Format the output\nconst formattedStrings = finalContextObjects.map((obj, index) => {\n    return `Source ID (Context ${index + 1})\\nService name: ${obj.service_name}\\nText:\\n${obj.text}`;\n});\n\nreturn [{\n    json: {\n        upsale_context: formattedStrings.join('\\n\\n___\\n\\n')\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2016,
+        256
+      ],
+      "id": "4c621a4e-8356-4d76-ae8d-3b45be97e727",
+      "name": "Build Upsell Context",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Use a Map to store unique ID + Category combinations\nconst uniqueMap = new Map();\n\nitems.forEach(item => {\n    // Check for data presence to avoid errors\n    const payload = item.json.payload;\n    if (payload && payload.service_name && payload.category) {\n        const key = `${payload.service_name}|${payload.category}`;\n        if (!uniqueMap.has(key)) {\n            uniqueMap.set(key, {\n                parent_id: payload.service_name,\n                category: payload.category\n            });\n        }\n    }\n});\n\n// Convert the Map back into an array of objects\nconst filters = Array.from(uniqueMap.values());\n\nreturn [{\n    json: {\n        filters: filters // Returns: [{ \"parent_id\": \"Article 1\", \"category\": \"Lawyer\" }, ...]\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2544,
+        256
+      ],
+      "id": "c1525cef-2b7f-4951-859b-85161a94ca71",
+      "name": "Deduplicate Upsell Hits",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://<QDRANT_HOST>:<QDRANT_PORT>/collections/Bonya/points/query",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"filter\": {\n      \"should\": $json.filters.map(f => ({\n        \"must\": [\n          {\n            \"key\": \"service_name\",\n            \"match\": {\n              \"value\": f.parent_id\n            }\n          },\n          {\n            \"key\": \"category\",\n            \"match\": {\n              \"value\": f.category\n            }\n          }\n        ]\n      }))\n    },\n    \"with_payload\": true,\n    \"limit\": 500\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -2288,
+        256
+      ],
+      "id": "ee50c7bc-71d2-4e19-af7c-6404b315dbf0",
+      "name": "Qdrant: Fetch Upsell Parent Chunks",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "operation": "queryPoints",
+        "collectionName": {
+          "__rl": true,
+          "value": "Bonya",
+          "mode": "list",
+          "cachedResultName": "Bonya"
+        },
+        "query": "=[{{ $('Yandex: Compute Embedding').first().json.embedding }}]",
+        "scoreThreshold": 0.7,
+        "filter": "{\n  \"must\": [\n    { \"key\": \"category\", \"match\": { \"value\": \"upsale\" } }\n  ]\n}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        -3216,
+        256
+      ],
+      "id": "6b442868-a554-4b0d-8f0d-7b61671d7f33",
+      "name": "Qdrant: Search Upsell Vectors",
+      "alwaysOutputData": true,
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "HVQ6gUBkibtfe2Vd",
+          "name": "Qdrant account 2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt://<YANDEX_FOLDER_ID>/qwen3.5-35b-a3b-fp8/latest",
+          "mode": "id"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "={{ $('Get RAG Prompt').first().json.prompt }}"
+            },
+            {
+              "content": "=Client question:\n{{ $('Set Query Fields').first().json.qwery }}"
+            },
+            {
+              "content": "=Knowledge base context:\n{{ $('Build LLM Context').item.json.llm_context }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -1136,
+        432
+      ],
+      "id": "568b184f-f51b-4553-90af-caad0b9d2bd5",
+      "name": "OpenAI: RAG Answer",
+      "credentials": {
+        "openAiApi": {
+          "id": "w57we9C5yhC4JKav",
+          "name": "Yandex GPT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -448,
+        432
+      ],
+      "id": "7433f654-00c4-46a1-b7a0-248de23fb6e6",
+      "name": "Parse RAG Response",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = $json.output;\n\n// Find the block with type = \"message\"\nconst messageBlock = output.find(item => item.type === \"message\");\n\n// Take the first text content\nconst text = messageBlock?.content?.[0]?.text ?? \"\";\n\nreturn [{ json: { text } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        432
+      ],
+      "id": "a9e57439-24b5-4e39-a5fa-0151cff2884d",
+      "name": "Extract Answer Text"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Get data from the filter (Average Score)\nconst filterItems = $('Filter By Score').all();\nconst chunks_count = filterItems.length;\n\nlet average_score = 0;\nif (chunks_count > 0) {\n    let totalScore = 0;\n    for (const item of filterItems) {\n        totalScore += Number(item.json.score) || 0;\n    }\n    average_score = totalScore / chunks_count;\n}\n\n// 2. RECIPROCAL RANK CALCULATION\nlet reciprocal_rank = 0;\nconst inputData = $input.first().json;\n\n// Take what the LLM returned and search for the first digit in it\nconst sourceIdsRaw = String(inputData.source_ids || \"\"); \nconst matchDigit = sourceIdsRaw.match(/\\d+/);\n\nif (matchDigit) {\n    // Convert the string to a number (\"3\" -> 3)\n    const rankPosition = parseInt(matchDigit[0], 10);\n    \n    // If the LLM returned a number greater than 0 (e.g., 1, 2, 3...)\n    if (rankPosition > 0) {\n        reciprocal_rank = 1 / rankPosition; // Formula: 1 / Rank\n    }\n    // If the LLM returned 0 (no answer in context), reciprocal_rank stays 0\n}\n\n// 3. Other metrics\nconst ai_responses = inputData.success === true ? 1 : 0;\nconst upsale_count = inputData.has_upsale === true ? 1 : 0;\n\nreturn [{\n    json: {\n        average_score: average_score,\n        chunks_count: chunks_count,\n        ai_responses: ai_responses,\n        upsale_count: upsale_count,\n        reciprocal_rank: reciprocal_rank\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        432
+      ],
+      "id": "59980374-9f35-4b56-9243-69e93041abe6",
+      "name": "Calculate RAG Metrics",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $('Build LLM Context').first().json.llm_context;\nconst blocks = rawText.split(/Source ID/g).filter(block => block.trim() !== \"\");\n\nconst formattedText = blocks.map((block, index) => {\n    const contextNumber = index + 1;\n    const parentIdMatch = block.match(/Parent ID:\\s*([a-z0-9-]+)/i);\n    \n    // Add an invisible Zero Width Space before the ID so the table does not auto-link it\n    const parentId = parentIdMatch ? `\\u200B${parentIdMatch[1]}` : \"Not specified\";\n    \n    const textParts = block.split(/Text:/i);\n    const mainContent = textParts.length > 1 ? textParts[1].trim() : block.trim();\n\n    // Strip Markdown asterisks (**) since they do not work in tables and only get in the way\n    return `📄 SOURCE #${contextNumber}\\n🆔 Parent ID: ${parentId}\\n📝 Text:\\n${mainContent}\\n\\n━━━━━━━━━━━━━━━━━━━━━`;\n}).join('\\n\\n');\n\nreturn { formattedText };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        432
+      ],
+      "id": "4bd0a347-0aaf-4372-9b3d-90e32afa11f4",
+      "name": "Build Combined Context"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get RAG Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant: Fetch Parent Chunks": {
+      "main": [
+        [
+          {
+            "node": "Build LLM Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Query Fields": {
+      "main": [
+        [
+          {
+            "node": "Yandex LLM: Enrich Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yandex LLM: Enrich Query": {
+      "main": [
+        [
+          {
+            "node": "Yandex: Compute Embedding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yandex: Compute Embedding": {
+      "main": [
+        [
+          {
+            "node": "Qdrant: Query Points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant: Query Points": {
+      "main": [
+        [
+          {
+            "node": "Split Out Hits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Hits": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter By Score": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Parents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build LLM Context": {
+      "main": [
+        [
+          {
+            "node": "Qdrant: Search Upsell Vectors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Context Exists": {
+      "main": [
+        [
+          {
+            "node": "Set Failure Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI: RAG Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Answer Exists": {
+      "main": [
+        [
+          {
+            "node": "Set Success Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Failure Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Success Output": {
+      "main": [
+        []
+      ]
+    },
+    "Set Failure Output": {
+      "main": [
+        []
+      ]
+    },
+    "Get RAG Prompt": {
+      "main": [
+        [
+          {
+            "node": "Get Enrich Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Enrich Prompt": {
+      "main": [
+        [
+          {
+            "node": "Set Query Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Filter By Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Parents": {
+      "main": [
+        [
+          {
+            "node": "Qdrant: Fetch Parent Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Upsell Hits": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Upsell Hits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Upsell Hits": {
+      "main": [
+        [
+          {
+            "node": "Filter Upsell Hits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Upsell Context": {
+      "main": [
+        [
+          {
+            "node": "If Context Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Upsell Hits": {
+      "main": [
+        [
+          {
+            "node": "Qdrant: Fetch Upsell Parent Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant: Fetch Upsell Parent Chunks": {
+      "main": [
+        [
+          {
+            "node": "Build Upsell Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant: Search Upsell Vectors": {
+      "main": [
+        [
+          {
+            "node": "Split Out Upsell Hits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse RAG Response": {
+      "main": [
+        [
+          {
+            "node": "Calculate RAG Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI: RAG Answer": {
+      "main": [
+        [
+          {
+            "node": "Extract Answer Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Answer Text": {
+      "main": [
+        [
+          {
+            "node": "Parse RAG Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate RAG Metrics": {
+      "main": [
+        [
+          {
+            "node": "Build Combined Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Combined Context": {
+      "main": [
+        [
+          {
+            "node": "If Answer Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "O8eHtbotWKsw12Za"
+  }
+}

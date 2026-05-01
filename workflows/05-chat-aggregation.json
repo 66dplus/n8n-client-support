@@ -1,0 +1,412 @@
+{
+  "name": "Chat Aggregation",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "user_id"
+            },
+            {
+              "name": "line_id"
+            },
+            {
+              "name": "session_id"
+            }
+          ]
+        }
+      },
+      "id": "0cbb8fd5-d2e7-4680-8859-dad736c89ce2",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -2384,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Get the first (and only) item from input\nconst inputItem = $input.first().json;\n\n// Check for data presence\nif (!inputItem.history || !Array.isArray(inputItem.history)) {\n  return [{ json: { aggregated_chat: \"Chat is empty\", source_ids: [] } }];\n}\n\n// 2. Process the history array\nconst chatLines = inputItem.history.map((msg, index) => {\n  const authorType = msg.author_type;\n  let text = msg.message_text;\n  \n  let role = 'Unknown';\n  if (authorType === 'client') {\n      role = 'Client';\n  } else if (authorType === 'employee') {\n      role = '1C employee';\n  } else if (authorType === 'bot') {\n      role = 'Bot';\n      // Hide bot text for the admin view\n      text = '[Text hidden because it contains an erroneous or irrelevant system response]';\n  }\n  \n  return `[${index + 1}] ${role}: ${text}`;\n});\n\n// 3. Convert the ID string to a clean array (strip whitespace and empty entries)\nconst sourceIdsArray = inputItem.source_ids_list \n  ? inputItem.source_ids_list.split(',').map(id => id.trim()).filter(id => id.length > 0)\n  : [];\n\n// 4. Build the final result\nreturn [{\n  json: {\n    aggregated_chat: chatLines.join('\\n\\n'),\n    // If the previous node had session_id, it carries over; otherwise undefined\n    session_id: inputItem.session_id, \n    source_ids: sourceIdsArray\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1584,
+        192
+      ],
+      "id": "c536821f-a34d-43fd-a848-b433c0f7cb84",
+      "name": "Build Aggregation Context"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "85e27db7-11b7-45b2-a7c9-9bfcacfaa85b",
+              "leftValue": "={{ $json.history.map(item => item.author_type).includes('employee') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1904,
+        208
+      ],
+      "id": "77fec7c2-a5b9-49e1-a117-b5b1afeb11e6",
+      "name": "If Fewer Than 2 Messages"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT \n    -- 1. Collect the full chat history into one JSON-array\n    (SELECT json_agg(msg) FROM (\n        SELECT author_type, message_text \n        FROM chat_messages \n        WHERE session_id = '{{ $json.session_id }}' \n        ORDER BY created_at ASC\n    ) msg) AS history,\n\n    -- 2. Take ID sources only from the last bot message\n    (SELECT array_to_string(source_ids, ', ') \n     FROM chat_messages \n     WHERE session_id = '{{ $json.session_id }}' \n       AND author_type = 'bot' \n     ORDER BY created_at DESC \n     LIMIT 1) AS source_ids_list;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -2176,
+        208
+      ],
+      "id": "4b758957-f1c3-4d50-9d63-f058c2f4cc47",
+      "name": "Get User Chat History",
+      "credentials": {
+        "postgres": {
+          "id": "PwXSReVLewsgYkuI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ed567ebf-fbb3-43ae-b2ee-4c688ee872b7",
+              "name": "return_chat",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1584,
+        432
+      ],
+      "id": "a3a37f59-28dc-4812-8acf-4961fbfb6bb8",
+      "name": "Return Aggregated Chat"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://llm.api.cloud.yandex.net/foundationModels/v1/completion",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Content-Type\": \"application/json\",\n  \"Authorization\": \"Api-Key <YANDEX_LLM_API_KEY>\"\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"modelUri\": \"gpt://<YANDEX_FOLDER_ID>/yandexgpt/latest\",\n  \"completionOptions\": {\n    \"maxTokens\": 2000,\n    \"stream\": false,\n    \"temperature\": 0.0\n  },\n  \"messages\": [\n    {\n  \"role\": \"system\",\n  \"text\": \"You are an AI log analyst. Your ONLY task is to extract information STRICTLY from the provided chat transcript.\\n\\nMAIN RULE: It is STRICTLY FORBIDDEN to use your own knowledge to generate the answer. If the log has no explicit reply from an Employee, you MUST NOT invent or infer one.\\n\\nANALYSIS AND FORMATTING RULES:\\n1. RELEVANCE AND MISSING ANSWER: If the log only contains a request and the Employee reply is missing or meaningless (e.g., \"aaa\", random letters), you MUST write into the field \\\"answer\\\" text \\\"no answer\\\", and in the field \\\"send_to_validation\\\" set false.\\n2. Ignore lines marked as \"Bot\".\\n3. STRICT DEPERSONALIZATION: Remove tax IDs, company names, full names, amounts, addresses.\\n4. UNIVERSAL STYLE: Rewrite the text in third person. Do NOT use \"I\", \"you\", \"we\", \"client\", \"employee\", \"our company\".\\n5. MAXIMUM COMPLETENESS (NO COMPRESSION): Compressing, shortening, or simplifying the answer is strictly forbidden. You must preserve ALL paragraphs, technical details, arguments, and step-by-step instructions provided by the employee. Only the narrative voice changes and personal data is removed; the original volume and structure of the answer must be preserved fully.\\n\\nOUTPUT FORMAT:\\nReturn the result strictly as a valid JSON-object without Markdown-markup and any extra text.\\n\\nResponse structure:\\n{\\n  \\\"client_question\\\": \\\"[Full and exact question without personal data]\\\",\\n  \\\"answer\\\": \\\"[FULL and detailed answer preserving all steps, paragraphs, and the original volume, rewritten in universal style, or 'no answer']\\\",\\n  \\\"send_to_validation\\\": [true or false]\\n}\"\n},\n    {\n      \"role\": \"user\",\n      \"text\": {{ JSON.stringify(\"Analyze this transcript and extract a universal Question and Answer:\\n\\n\" + $json.aggregated_chat) }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1232,
+        192
+      ],
+      "id": "428bf606-c001-409c-a33b-1c83f4bb2a99",
+      "name": "Yandex LLM: Aggregate Chat"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.result.alternatives[0].message.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -800,
+        192
+      ],
+      "id": "e471b721-976d-45b8-899c-3cc87e9ed68e",
+      "name": "Parse LLM Response",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2902350d-c170-4b29-9376-3dbb36978650",
+              "name": "client_question",
+              "value": "={{ $json.client_question }}",
+              "type": "string"
+            },
+            {
+              "id": "018df3d6-2687-4384-8b7f-9bcf8835e390",
+              "name": "answer",
+              "value": "={{ $json.answer }}",
+              "type": "string"
+            },
+            {
+              "id": "f07173fc-67ce-4806-93a4-24d73e95e5ad",
+              "name": "send_to_validation",
+              "value": "={{ $json.send_to_validation }}",
+              "type": "boolean"
+            },
+            {
+              "id": "e8818b74-3a19-4c27-bf9e-864e7669a239",
+              "name": "return_chat",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "fc7f3d31-c202-4e16-980d-23183188b148",
+              "name": "cancel_agregation",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3c3644d5-a94a-4ff7-a958-cbf0b9b55e8d",
+      "name": "Mark For Validation"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a90d9953-16e6-4ecf-b1dd-d3d14143d35d",
+              "name": "client_question",
+              "value": "={{ $json.client_question }}",
+              "type": "string"
+            },
+            {
+              "id": "8f3cfbd0-9442-494b-8038-4ce5de4215c2",
+              "name": "answer",
+              "value": "={{ $json.answer }}",
+              "type": "string"
+            },
+            {
+              "id": "1895bc3b-e01a-46f9-91bd-8d5c252a3de1",
+              "name": "send_to_validation",
+              "value": "={{ $json.send_to_validation }}",
+              "type": "boolean"
+            },
+            {
+              "id": "ed567ebf-fbb3-43ae-b2ee-4c688ee872b7",
+              "name": "cancel_agregation",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        400
+      ],
+      "id": "148658f3-469a-4132-a46c-9c7cf4549215",
+      "name": "Skip Validation"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b15f8ba4-80ca-4116-bcbd-13980f23b95c",
+              "leftValue": "={{ $json.send_to_validation }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -336,
+        192
+      ],
+      "id": "d548234a-55eb-4f2f-ad31-0695ac534e04",
+      "name": "If Send To Validation"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Extract text from the deep response structure\n// Path: json[0] -> result -> alternatives[0] -> message -> text\nconst rawInput = $('Yandex LLM: Aggregate Chat').first().json.result;\nconst rawText = $('Yandex LLM: Aggregate Chat').first().json.result.alternatives[0].message.text || \"\";\n\ntry {\n  // 2. Strip Markdown markup (``` or ```json)\n  const cleanJson = rawText\n    .replace(/```json/g, '')\n    .replace(/```/g, '')\n    .trim();\n\n  // 3. Parse\n  const parsedData = JSON.parse(cleanJson);\n\n  // 4. If the LLM returned an array, take the first element (or handle as needed)\n  // If it is already an object, work with it\n  const target = Array.isArray(parsedData) ? parsedData[0] : parsedData;\n\n  // 5. Return the result\n  return [{\n    json: {\n      client_question: target?.client_question || \"no answer\",\n      answer: target?.answer || \"no answer\",\n      send_to_validation: target?.send_to_validation ?? true,\n      parse_status: \"success\"\n    }\n  }];\n\n} catch (error) {\n  return [{\n    json: {\n      client_question: \"structure error\",\n      answer: \"parsing error\",\n      send_to_validation: true,\n      parse_status: \"error\",\n      error_details: error.message,\n      raw_received: rawText // For debugging, to see what came in\n    }\n  }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        288
+      ],
+      "id": "3998aa2f-ba7e-47a8-a818-6f8d9d2f223e",
+      "name": "Parse Aggregation JSON"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get User Chat History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Aggregation Context": {
+      "main": [
+        [
+          {
+            "node": "Yandex LLM: Aggregate Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Fewer Than 2 Messages": {
+      "main": [
+        [
+          {
+            "node": "Build Aggregation Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Aggregated Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Chat History": {
+      "main": [
+        [
+          {
+            "node": "If Fewer Than 2 Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yandex LLM: Aggregate Chat": {
+      "main": [
+        [
+          {
+            "node": "Parse LLM Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse LLM Response": {
+      "main": [
+        [
+          {
+            "node": "If Send To Validation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Aggregation JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Send To Validation": {
+      "main": [
+        [
+          {
+            "node": "Mark For Validation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Aggregation JSON": {
+      "main": [
+        [
+          {
+            "node": "If Send To Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "hBZwQrHm6Mr2oedP",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}
